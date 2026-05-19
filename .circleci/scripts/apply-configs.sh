@@ -31,7 +31,7 @@ packages:
   - tree
   - vim
   - screen
-  - btop
+  - tmux
 
 write_files:
   - path: /etc/ssh/sshd_config.d/99-custom.conf
@@ -46,33 +46,18 @@ write_files:
     permissions: '0444'
     content: |
       options timeout:1 attempts:1
-      nameserver 8.8.8.8
       nameserver 1.1.1.1
+      nameserver 2606:4700:4700::1111
+      nameserver 100.100.2.136
+      nameserver 8.8.8.8
       nameserver 119.29.29.29
       nameserver 223.5.5.5
       nameserver 2001:4860:4860::8888
-  - path: /etc/systemd/timesyncd.conf.d/99-custom.conf
-    owner: root:root
-    permissions: '0644'
-    content: |
-      [Time]
-      NTP=ntp.aliyun.com ntp.tencent.com time.cloudflare.com pool.ntp.org
-      FallbackNTP=ntp.ubuntu.com time.nist.gov
-  - path: /etc/apt/apt.conf.d/99unattended-upgrades
-    owner: root:root
-    permissions: '0644'
-    content: |
-      APT::Periodic::Update-Package-Lists "1";
-      APT::Periodic::Unattended-Upgrade "1";
-      Unattended-Upgrade::Remove-Unused-Dependencies "true";
-      Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
-      Unattended-Upgrade::Post-Invoke-Purge "true";
 
 runcmd:
+  - [ systemctl, daemon-reload ]
   - [ systemctl, restart, ssh ]
   - [ chattr, +i, /etc/resolv.conf ]
-  - [ systemctl, restart, systemd-timesyncd ]
-  - [ systemctl, restart, unattended-upgrades ]
 
 EOF
 
